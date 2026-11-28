@@ -2665,7 +2665,11 @@ mod tests {
         };
         // English-only model, no language evidence: converted.
         assert_eq!(
-            run("Opus five point five", OutputLanguageEvidence::Unknown, &["en"]),
+            run(
+                "Opus five point five",
+                OutputLanguageEvidence::Unknown,
+                &["en"]
+            ),
             "Opus 5.5"
         );
         // Multilingual model, no evidence: left alone ("ten slotte" is Dutch).
