@@ -88,7 +88,7 @@ fn split_token(token: &str) -> (&str, Vec<String>, &str) {
     let start = token.find(|c: char| c.is_alphanumeric()).unwrap_or(token.len());
     let end = token
         .rfind(|c: char| c.is_alphanumeric())
-        .map_or(start, |i| i + 1);
+        .map_or(start, |i| i + token[i..].chars().next().map_or(1, char::len_utf8));
     let core = &token[start..end];
     let parts = core.split('-').map(str::to_lowercase).collect();
     (&token[..start], parts, &token[end..])
