@@ -125,6 +125,7 @@ fn is_digit_word(token: &str) -> bool {
 
 pub fn spoken_numbers_to_digits(text: &str) -> String {
     let tokens: Vec<&str> = text.split_whitespace().collect();
+    let mut changed = false;
     let mut out: Vec<String> = Vec::with_capacity(tokens.len());
     let mut i = 0;
     while i < tokens.len() {
