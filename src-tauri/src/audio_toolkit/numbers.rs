@@ -248,7 +248,8 @@ mod tests {
         assert_eq!(conv("two thousand three million"), "two thousand three million");
         assert_eq!(conv("two million three thousand"), "2003000");
         assert_eq!(conv("at one point two of them left"), "at one point two of them left");
-        assert_eq!(conv(&"nine hundred ".repeat(11)), "nine hundred ".repeat(11).trim_end());
+        let long = "nine hundred ".repeat(11);
+        assert_eq!(conv(&long), long);
         assert_eq!(conv("line one\nline two"), "line one\nline two");
     }
 }
