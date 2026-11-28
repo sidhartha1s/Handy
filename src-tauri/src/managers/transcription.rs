@@ -2649,6 +2649,33 @@ mod tests {
     }
 
     #[test]
+    fn spoken_numbers_become_digits_only_for_english() {
+        let settings = AppSettings {
+            filler_word_removal_enabled: false,
+            ..Default::default()
+        };
+        let run = |text: &str, evidence: OutputLanguageEvidence, langs: &[&str]| {
+            post_process_transcription_text(
+                text.to_string(),
+                &settings,
+                false,
+                &evidence,
+                &languages(langs),
+            )
+        };
+        // English-only model, no language evidence: converted.
+        assert_eq!(
+            run("Opus five point five", OutputLanguageEvidence::Unknown, &["en"]),
+            "Opus 5.5"
+        );
+        // Multilingual model, no evidence: left alone ("ten slotte" is Dutch).
+        assert_eq!(
+            run("ten slotte", OutputLanguageEvidence::Unknown, &["nl", "en"]),
+            "ten slotte"
+        );
+    }
+
+    #[test]
     fn portuguese_transcription_does_not_use_english_ui_filler_words() {
         let settings = AppSettings {
             app_language: "en".to_string(),
