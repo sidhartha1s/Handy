@@ -209,5 +209,6 @@ mod tests {
         assert_eq!(conv("twenty and"), "20 and");
         assert_eq!(conv("already 13 skills"), "already 13 skills");
         assert_eq!(conv(""), "");
+        assert_eq!(conv("café one-on-one"), "café one-on-one");
     }
 }
