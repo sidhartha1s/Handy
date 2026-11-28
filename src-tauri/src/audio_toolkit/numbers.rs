@@ -68,6 +68,9 @@ fn may_follow(prev: Kind, next: Kind) -> bool {
 /// The value of a run of number words, or None when it is not one number.
 fn parse_integer(words: &[&str]) -> Option<u64> {
     let (mut total, mut current) = (0u64, 0u64);
+    // Scales must shrink ("two million three thousand"); a repeat means two
+    // numbers said back to back ("two thousand five thousand"), not one.
+    let mut last_scale = u64::MAX;
     let mut prev: Option<Kind> = None;
     for word in words {
         let (kind, value) = word_value(word)?;
@@ -76,11 +79,14 @@ fn parse_integer(words: &[&str]) -> Option<u64> {
             return None;
         }
         match kind {
-            Kind::Unit | Kind::Teen | Kind::Ten => current += value,
+            Kind::Unit | Kind::Teen | Kind::Ten => current = current.checked_add(value)?,
+            Kind::Hundred if current >= 100 => return None,
             Kind::Hundred => current = current.max(1) * 100,
+            Kind::Scale if value >= last_scale => return None,
             Kind::Scale => {
-                total += current.max(1) * value;
+                total = total.checked_add(current.max(1).checked_mul(value)?)?;
                 current = 0;
+                last_scale = value;
             }
             Kind::And => {}
         }
