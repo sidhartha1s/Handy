@@ -1,6 +1,6 @@
 use crate::audio_toolkit::{
     apply_custom_words, detect_output_language, normalize_transcription_output, quiet_cut_points,
-    remove_filler_words, OutputLanguageEvidence,
+    remove_filler_words, spoken_numbers_to_digits, OutputLanguageEvidence,
 };
 use crate::chinese_script::{convert_chinese_script, ChineseVariety};
 use crate::engine_supervisor::{
@@ -2119,7 +2119,21 @@ fn post_process_transcription_text(
             settings.filler_word_removal_enabled,
         );
 
-        normalize_transcription_output(&without_fillers)
+        let normalized = normalize_transcription_output(&without_fillers);
+        // Number words are English: convert only text known to be English, or
+        // from an English-only model. Dutch "ten slotte" must stay as is.
+        let english = match output_language.language() {
+            Some(language) => language.starts_with("en"),
+            None => {
+                !supported_languages.is_empty()
+                    && supported_languages.iter().all(|l| l.starts_with("en"))
+            }
+        };
+        if english {
+            spoken_numbers_to_digits(&normalized)
+        } else {
+            normalized
+        }
     })
 }
 
@@ -2632,6 +2646,37 @@ mod tests {
         );
 
         assert_eq!(result, "我们今天下午一起去学校图书馆看书，然后再去吃晚饭。");
+    }
+
+    #[test]
+    fn spoken_numbers_become_digits_only_for_english() {
+        let settings = AppSettings {
+            filler_word_removal_enabled: false,
+            ..Default::default()
+        };
+        let run = |text: &str, evidence: OutputLanguageEvidence, langs: &[&str]| {
+            post_process_transcription_text(
+                text.to_string(),
+                &settings,
+                false,
+                &evidence,
+                &languages(langs),
+            )
+        };
+        // English-only model, no language evidence: converted.
+        assert_eq!(
+            run(
+                "Opus five point five",
+                OutputLanguageEvidence::Unknown,
+                &["en"]
+            ),
+            "Opus 5.5"
+        );
+        // Multilingual model, no evidence: left alone ("ten slotte" is Dutch).
+        assert_eq!(
+            run("ten slotte", OutputLanguageEvidence::Unknown, &["nl", "en"]),
+            "ten slotte"
+        );
     }
 
     #[test]
