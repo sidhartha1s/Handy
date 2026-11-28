@@ -63,7 +63,8 @@ fn parse_integer(words: &[&str]) -> Option<u64> {
     let mut prev: Option<Kind> = None;
     for word in words {
         let (kind, value) = word_value(word)?;
-        if prev.is_some_and(|p| !may_follow(p, kind)) || (prev.is_none() && kind != Kind::Unit && kind != Kind::Teen && kind != Kind::Ten) {
+        let starts_ok = matches!(kind, Kind::Unit | Kind::Teen | Kind::Ten);
+        if prev.map_or(!starts_ok, |p| !may_follow(p, kind)) {
             return None;
         }
         match kind {
