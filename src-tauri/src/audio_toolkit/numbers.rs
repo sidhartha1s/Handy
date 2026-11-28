@@ -151,7 +151,10 @@ pub fn spoken_numbers_to_digits(text: &str) -> String {
             j += 1;
         }
         let mut decimals = String::new();
+        // "at one point", "at some point": the idiom, not a decimal.
+        let idiom = i > 0 && matches!(split_token(tokens[i - 1]).1.as_slice(), [w] if w == "at");
         if !closed
+            && !idiom
             && j + 1 < tokens.len()
             && split_token(tokens[j]).1 == ["point"]
             && split_token(tokens[j]).2.is_empty()
