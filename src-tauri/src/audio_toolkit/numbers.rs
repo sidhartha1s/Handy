@@ -95,7 +95,7 @@ fn parse_integer(words: &[&str]) -> Option<u64> {
     if prev == Some(Kind::And) {
         return None;
     }
-    Some(total + current)
+    total.checked_add(current)
 }
 
 /// Splits a token into (leading punctuation, lowercase word parts, trailing punctuation).
