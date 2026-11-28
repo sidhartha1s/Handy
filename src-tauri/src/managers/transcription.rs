@@ -2119,7 +2119,13 @@ fn post_process_transcription_text(
             settings.filler_word_removal_enabled,
         );
 
-        normalize_transcription_output(&without_fillers)
+        let normalized = normalize_transcription_output(&without_fillers);
+        // Number words are English; leave other languages as transcribed.
+        if output_language.language().is_none_or(|l| l.starts_with("en")) {
+            spoken_numbers_to_digits(&normalized)
+        } else {
+            normalized
+        }
     })
 }
 
