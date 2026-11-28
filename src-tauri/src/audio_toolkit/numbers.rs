@@ -242,5 +242,13 @@ mod tests {
         assert_eq!(conv("already 13 skills"), "already 13 skills");
         assert_eq!(conv(""), "");
         assert_eq!(conv("café one-on-one"), "café one-on-one");
+        // Two numbers said back to back are not added together.
+        assert_eq!(conv("two thousand five thousand"), "two thousand five thousand");
+        assert_eq!(conv("two hundred five hundred"), "two hundred five hundred");
+        assert_eq!(conv("two thousand three million"), "two thousand three million");
+        assert_eq!(conv("two million three thousand"), "2003000");
+        assert_eq!(conv("at one point two of them left"), "at one point two of them left");
+        assert_eq!(conv(&"nine hundred ".repeat(11)), "nine hundred ".repeat(11).trim_end());
+        assert_eq!(conv("line one\nline two"), "line one\nline two");
     }
 }
