@@ -123,7 +123,7 @@ pub fn spoken_numbers_to_digits(text: &str) -> String {
             let t = tokens[j];
             let (_, parts, trail) = split_token(t);
             let and_inside = parts == ["and"] && j + 1 < tokens.len() && is_number_token(tokens[j + 1]);
-            if !(is_number_token(t) || and_inside) || (j > i && !split_token(tokens[j - 1]).2.is_empty()) {
+            if !(is_number_token(t) || and_inside) {
                 break;
             }
             words.extend(parts);
