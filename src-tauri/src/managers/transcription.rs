@@ -2120,11 +2120,16 @@ fn post_process_transcription_text(
         );
 
         let normalized = normalize_transcription_output(&without_fillers);
-        // Number words are English; leave other languages as transcribed.
-        if output_language
-            .language()
-            .is_none_or(|l| l.starts_with("en"))
-        {
+        // Number words are English: convert only text known to be English, or
+        // from an English-only model. Dutch "ten slotte" must stay as is.
+        let english = match output_language.language() {
+            Some(language) => language.starts_with("en"),
+            None => {
+                !supported_languages.is_empty()
+                    && supported_languages.iter().all(|l| l.starts_with("en"))
+            }
+        };
+        if english {
             spoken_numbers_to_digits(&normalized)
         } else {
             normalized
