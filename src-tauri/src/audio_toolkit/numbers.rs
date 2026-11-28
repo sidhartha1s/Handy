@@ -203,7 +203,12 @@ pub fn spoken_numbers_to_digits(text: &str) -> String {
             }
         }
     }
-    out.join(" ")
+    // Rejoining with spaces drops line breaks, so untouched text goes back as is.
+    if changed {
+        out.join(" ")
+    } else {
+        text.to_string()
+    }
 }
 
 #[cfg(test)]
