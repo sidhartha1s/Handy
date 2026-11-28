@@ -193,6 +193,7 @@ pub fn spoken_numbers_to_digits(text: &str) -> String {
                 };
                 s.push_str(split_token(last).2);
                 out.push(s);
+                changed = true;
                 i = j;
             }
             // Not one number (or a lone small word): keep the words as spoken.
