@@ -20,8 +20,16 @@ fn word_value(word: &str) -> Option<(Kind, u64)> {
         "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
     ];
     const TEENS: [&str; 10] = [
-        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
-        "eighteen", "nineteen",
+        "ten",
+        "eleven",
+        "twelve",
+        "thirteen",
+        "fourteen",
+        "fifteen",
+        "sixteen",
+        "seventeen",
+        "eighteen",
+        "nineteen",
     ];
     const TENS: [&str; 8] = [
         "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
@@ -86,10 +94,14 @@ fn parse_integer(words: &[&str]) -> Option<u64> {
 
 /// Splits a token into (leading punctuation, lowercase word parts, trailing punctuation).
 fn split_token(token: &str) -> (&str, Vec<String>, &str) {
-    let start = token.find(|c: char| c.is_alphanumeric()).unwrap_or(token.len());
+    let start = token
+        .find(|c: char| c.is_alphanumeric())
+        .unwrap_or(token.len());
     let end = token
         .rfind(|c: char| c.is_alphanumeric())
-        .map_or(start, |i| i + token[i..].chars().next().map_or(1, char::len_utf8));
+        .map_or(start, |i| {
+            i + token[i..].chars().next().map_or(1, char::len_utf8)
+        });
     let core = &token[start..end];
     let parts = core.split('-').map(str::to_lowercase).collect();
     (&token[..start], parts, &token[end..])
@@ -123,7 +135,8 @@ pub fn spoken_numbers_to_digits(text: &str) -> String {
         while j < tokens.len() && !closed {
             let t = tokens[j];
             let (_, parts, trail) = split_token(t);
-            let and_inside = parts == ["and"] && j + 1 < tokens.len() && is_number_token(tokens[j + 1]);
+            let and_inside =
+                parts == ["and"] && j + 1 < tokens.len() && is_number_token(tokens[j + 1]);
             if !(is_number_token(t) || and_inside) {
                 break;
             }
@@ -191,7 +204,10 @@ mod tests {
         assert_eq!(conv("Opus five point five medium"), "Opus 5.5 medium");
         assert_eq!(conv("about twenty-five percent of it"), "about 25% of it");
         assert_eq!(conv("ten percent."), "10%.");
-        assert_eq!(conv("make it one hundred and fifty videos"), "make it 150 videos");
+        assert_eq!(
+            conv("make it one hundred and fifty videos"),
+            "make it 150 videos"
+        );
         assert_eq!(conv("maybe thirty or forty, fifty"), "maybe 30 or 40, 50");
         assert_eq!(conv("two thousand twenty six"), "2026");
         assert_eq!(conv("zero point two five"), "0.25");

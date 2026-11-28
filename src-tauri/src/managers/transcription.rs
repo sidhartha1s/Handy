@@ -1,6 +1,6 @@
 use crate::audio_toolkit::{
     apply_custom_words, detect_output_language, normalize_transcription_output, quiet_cut_points,
-    remove_filler_words, OutputLanguageEvidence,
+    remove_filler_words, spoken_numbers_to_digits, OutputLanguageEvidence,
 };
 use crate::chinese_script::{convert_chinese_script, ChineseVariety};
 use crate::engine_supervisor::{
@@ -2121,7 +2121,10 @@ fn post_process_transcription_text(
 
         let normalized = normalize_transcription_output(&without_fillers);
         // Number words are English; leave other languages as transcribed.
-        if output_language.language().is_none_or(|l| l.starts_with("en")) {
+        if output_language
+            .language()
+            .is_none_or(|l| l.starts_with("en"))
+        {
             spoken_numbers_to_digits(&normalized)
         } else {
             normalized
